@@ -30,6 +30,10 @@ for p, h in pages.items():
         i = h.find("</main>"); i = h.rfind("</body>") if i < 0 else i
         if i < 0: sys.exit("Datenschutz: kein Platz für den Hinweis")
         h = h[:i] + NOTE + h[i:]
+    if p == "/impressum":
+        old = re.compile(r"Wir zählen Seitenaufrufe je Tag.{0,80}?ohne Profile\. Beim Aufruf verarbeitet unser Hoster Railway \(USA\) Ihre IP-Adresse", re.S)
+        h, k = old.subn("Beim Aufruf verarbeitet GitHub Pages (GitHub, Inc., USA) Ihre IP-Adresse", h)
+        if k != 1: sys.exit("Impressum: Hoster-Satz nicht gefunden")
     out[("" if p == "/" else p[1:] + "/") + "index.html"] = h.encode()
 with cf.ThreadPoolExecutor(6) as ex:
     for a, b in zip(sorted(assets), ex.map(get, sorted(assets))): out[a[1:]] = b
