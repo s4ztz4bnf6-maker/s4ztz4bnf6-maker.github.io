@@ -43,6 +43,12 @@ for p, h in pages.items():
     out[("" if p == "/" else p[1:] + "/") + "index.html"] = h.encode()
 with cf.ThreadPoolExecutor(6) as ex:
     for a, b in zip(sorted(assets), ex.map(get, sorted(assets))): out[a[1:]] = b
+HOME = "https://" + open("CNAME").read().strip()
+at = lambda p: HOME + (p if p == "/" else p + "/")
+out["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{at(p)}</loc></url>" for p in sorted(pages)) + "</urlset>\n").encode()
+out["robots.txt"] = f"User-agent: *\nAllow: /\n\nSitemap: {HOME}/sitemap.xml\n".encode()
+wrong = [p for p, h in pages.items() if f'rel="canonical" href="{at(p)}"' not in h]
+if wrong: print("Original-Adresse fehlt noch:", wrong)
 n = 0
 for f, b in out.items():
     if os.path.dirname(f): os.makedirs(os.path.dirname(f), exist_ok=True)
